@@ -64,6 +64,60 @@
   .nav-links a.cta{background:var(--accent);color:var(--accent-ink);padding:10px 18px}
   .nav-links a.cta:hover{background:#d8ab6e;color:var(--accent-ink)}
 
+  /* Mobile menu: hamburger + dropdown panel, only under 920px.
+     The gold CTA stays in the header bar next to the button. */
+  .menu-btn{
+    display:none;flex:none;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line-strong);background:transparent;color:var(--ink);
+    align-items:center;justify-content:center;padding:0;
+    transition:border-color .25s,color .25s,background .25s;
+  }
+  .menu-btn:hover{border-color:rgba(201,154,92,.65);color:var(--accent)}
+  .menu-btn svg{width:20px;height:20px}
+  .menu-btn .icon-close{display:none}
+  .menu-btn[aria-expanded="true"]{border-color:rgba(201,154,92,.65);color:var(--accent)}
+  .menu-btn[aria-expanded="true"] .icon-open{display:none}
+  .menu-btn[aria-expanded="true"] .icon-close{display:block}
+  .mobile-menu{display:none}
+  @media (max-width:920px){
+    .menu-btn{display:inline-flex}
+    .nav-links{margin-left:auto}
+    .mobile-menu{
+      display:flex;flex-direction:column;gap:4px;
+      padding:10px 22px 18px;border-top:1px solid var(--line);
+      background:rgba(13,12,11,.96);
+      animation:rise-in .35s cubic-bezier(.22,.8,.3,1) both;
+    }
+    .mobile-menu[hidden]{display:none}
+    .mobile-menu a{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      min-height:52px;padding:12px 16px;border-radius:14px;
+      text-decoration:none;color:var(--ink);font-weight:700;font-size:1.02rem;
+      border:1px solid transparent;transition:background .25s,border-color .25s,color .25s;
+    }
+    .mobile-menu a:hover,.mobile-menu a:focus-visible{
+      background:rgba(243,238,231,.05);border-color:rgba(201,154,92,.4);color:#ecd9b8;
+    }
+    .mobile-menu a::after{
+      content:"";flex:none;width:7px;height:7px;
+      border-top:1.5px solid var(--accent);border-right:1.5px solid var(--accent);
+      transform:rotate(45deg);opacity:.75;
+    }
+    .mobile-menu a.cta{
+      justify-content:center;margin-top:8px;min-height:54px;
+      background:linear-gradient(115deg,#b8894c,#dcb47c 48%,#c99a5c 100%);
+      color:var(--accent-ink);font-weight:800;
+      box-shadow:0 10px 28px -14px rgba(201,154,92,.75);
+    }
+    .mobile-menu a.cta::after{display:none}
+  }
+  @media (max-width:560px){
+    .mobile-menu{padding-left:18px;padding-right:18px}
+    .nav-links a.cta{padding:9px 14px;font-size:.88rem}
+    .nav-in{gap:10px}
+    .brand{gap:8px}
+  }
+
   /* ---------- hero ---------- */
   .hero{padding:64px 0 30px;position:relative;overflow:hidden}
   .hero::before{
@@ -138,7 +192,7 @@
   }
   .filter-btn:hover{color:var(--ink);border-color:var(--accent)}
   .filter-btn[aria-pressed="true"]{background:var(--ink);color:#171310;border-color:var(--ink)}
-  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
   .gallery .frame{aspect-ratio:4/5;transition:border-color .25s}
   .gallery .frame[hidden]{display:none}
   .gallery .frame:hover{border-color:rgba(201,154,92,.55)}
@@ -249,12 +303,70 @@
   .contact-hint{color:var(--faint);font-size:.88rem;margin:-2px 0 16px}
   .consent{
     display:flex;align-items:flex-start;gap:12px;margin:20px 0 22px;
-    color:var(--muted);font-size:.93rem;line-height:1.55;cursor:pointer;
+    color:var(--muted);font-size:.93rem;line-height:1.55;
   }
   .consent input{
     width:21px;height:21px;flex:none;margin:2px 0 0;accent-color:var(--accent);cursor:pointer;
   }
   .consent input[aria-invalid="true"]{outline:2px solid var(--error);outline-offset:2px}
+  .consent-text label{cursor:pointer}
+  /* The privacy-notice trigger sits outside the checkbox <label>, so
+     opening the notice never ticks or unticks the consent box. */
+  .privacy-link{
+    display:inline;padding:2px 1px;margin:0;border:0;background:none;
+    color:var(--accent);font:inherit;font-weight:700;text-align:left;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  }
+  .privacy-link:hover{color:#e3bc82}
+  .legal-foot{
+    margin-top:56px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:6px 14px;text-align:center;color:var(--faint);font-size:.88rem;
+  }
+  .legal-foot .privacy-link{color:var(--faint);font-size:.88rem;font-weight:600}
+  .legal-foot .privacy-link:hover{color:var(--accent)}
+
+  /* Privacy notice dialog */
+  .privacy-dialog{
+    width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 48px);
+    margin:auto;padding:0;overflow:auto;
+    background:linear-gradient(160deg,var(--panel-2),var(--panel) 58%);
+    color:var(--ink);border:1px solid rgba(201,154,92,.45);border-radius:22px;
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.95);
+  }
+  .privacy-dialog::backdrop{background:rgba(5,4,3,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .privacy-dialog[open]{animation:rise-in .35s cubic-bezier(.22,.8,.3,1) both}
+  .privacy-in{padding:clamp(26px,5vw,42px)}
+  .privacy-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:8px}
+  .privacy-head h3{font-size:clamp(1.9rem,5vw,2.4rem)}
+  .privacy-head h3 em{font-style:italic;color:var(--accent)}
+  .privacy-close{
+    flex:none;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line-strong);background:transparent;color:var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:color .25s,border-color .25s,transform .25s;
+  }
+  .privacy-close:hover{color:var(--ink);border-color:var(--accent);transform:rotate(90deg)}
+  .privacy-close svg{width:18px;height:18px}
+  .privacy-intro{color:var(--muted);font-size:.95rem;margin-bottom:24px}
+  .privacy-points{display:grid;gap:20px;margin:0;padding:0;list-style:none;counter-reset:privacy}
+  .privacy-points li{counter-increment:privacy;padding-left:44px;position:relative}
+  .privacy-points li::before{
+    content:counter(privacy) ".";
+    position:absolute;left:0;top:-2px;
+    font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;
+    font-size:1.45rem;line-height:1.3;color:var(--accent);
+  }
+  .privacy-points h4{margin:0 0 4px;font-size:1rem;font-weight:800;color:var(--ink)}
+  .privacy-points p{color:var(--muted);font-size:.94rem;line-height:1.6}
+  .privacy-points a{color:var(--accent);font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
+  .privacy-actions{margin-top:30px;display:flex;justify-content:flex-end}
+  .privacy-actions .btn{min-width:140px}
+  @media (max-width:560px){
+    .privacy-in{padding:24px 20px 26px}
+    .privacy-points li{padding-left:36px}
+    .privacy-actions .btn{width:100%}
+  }
   .submit-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .submit-row .btn{min-width:170px}
   .form-status{
@@ -573,7 +685,18 @@
       <a href="#rolam">Rólam</a>
       <a class="cta" href="#kapcsolat">Jelentkezem</a>
     </nav>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü megnyitása">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Oldalrészek mobilmenüben" hidden>
+    <a href="#portfolio">Portfólió</a>
+    <a href="#ingyenes">Ingyenes fotózás</a>
+    <a href="#rendezveny">Rendezvény</a>
+    <a href="#rolam">Rólam</a>
+    <a class="cta" href="#kapcsolat">Jelentkezem</a>
+  </nav>
 </header>
 
 <main id="top">
@@ -658,18 +781,6 @@
           <svg class="aperture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M14.5 3.4 10 10.6M20.6 9.5H12.4M17.2 19.4 12.9 12M9.5 20.6 14 13.4M3.4 14.5h8.2M6.8 4.6l4.3 7.4"/></svg>
           <span class="frame-label">Hamarosan: portréfotózás</span>
           <span class="frame-sub">Portré</span>
-        </div>
-        <div class="frame" data-cat="portre">
-          <span class="frame-no">P / 04</span>
-          <svg class="aperture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M14.5 3.4 10 10.6M20.6 9.5H12.4M17.2 19.4 12.9 12M9.5 20.6 14 13.4M3.4 14.5h8.2M6.8 4.6l4.3 7.4"/></svg>
-          <span class="frame-label">Hamarosan: portréfotózás</span>
-          <span class="frame-sub">Portré</span>
-        </div>
-        <div class="frame" data-cat="rendezveny">
-          <span class="frame-no">R / 02</span>
-          <svg class="aperture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M14.5 3.4 10 10.6M20.6 9.5H12.4M17.2 19.4 12.9 12M9.5 20.6 14 13.4M3.4 14.5h8.2M6.8 4.6l4.3 7.4"/></svg>
-          <span class="frame-label">Hamarosan: rendezvényfotózás</span>
-          <span class="frame-sub">Rendezvény</span>
         </div>
       </div>
       <p class="gallery-note">Amíg a galéria töltődik, <a href="#ingyenes">jelentkezhetsz díjmentes portfóliófotózásra</a>.</p>
@@ -769,7 +880,7 @@
           <p class="kicker">Rólam</p>
           <h2>Abai Norbert vagyok, <em>budapesti fotós.</em></h2>
           <p>Körülbelül tíz éve kezdtem fotózni, először telefonnal, nyolc éve pedig az első fényképezőgépemmel. Sok műfaj érdekel, az utcai fotózást különösen szeretem, de amióta elkészítettem az első portrémat egy barátomról, a portré áll az első helyen.</p>
-          <p>Lehet művészi, elvontabb elképzelésed, vagy ha egyszerűbb, előnyös és letisztult képeket szeretnél magadról — mindkettőben partner vagyok. A cél közös: olyan minőségi képeket kapsz, amikre büszke lehetsz, használhatod profilképnek, önéletrajzhoz vagy a közösségi oldalaidon. Mindezt laza, oldott, feszengés nélküli hangulatban, mert jó portré akkor születik, ha jól érzed magad a kamera előtt.</p>
+          <p>Lehet művészi, elvontabb elképzelésed, vagy egyszerűbb, előnyös és letisztult képeket szeretnél magadról — mindkettőben partner vagyok. Laza, oldott hangulatban dolgozom, mert jó portré akkor születik, ha jól érzed magad a kamera előtt.</p>
         </div>
       </div>
     </div>
@@ -845,10 +956,10 @@
 
             <input class="honeypot" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <label class="consent" for="f-consent">
+            <div class="consent">
               <input id="f-consent" type="checkbox" required>
-              <span>Hozzájárulok, hogy a megadott adataimat a megkeresésem megválaszolásához kezelje. *</span>
-            </label>
+              <p class="consent-text"><label for="f-consent">Hozzájárulok, hogy Abai Norbert a megadott adataimat a megkeresésem megválaszolásához kezelje, a</label> <button type="button" class="privacy-link" data-open-privacy aria-haspopup="dialog">rövid adatkezelési tájékoztató</button> <label for="f-consent">szerint. *</label></p>
+            </div>
 
             <div class="submit-row">
               <button type="submit" class="btn btn-primary" id="submit-btn">Elküldöm</button>
@@ -862,10 +973,60 @@
           </noscript>
         </div>
       </div>
+
+      <p class="legal-foot"><span>© 2026 Abai Norbert · Minden fotó szerzői jogi védelem alatt áll.</span><button type="button" class="privacy-link" data-open-privacy aria-haspopup="dialog">Adatkezelési tájékoztató</button></p>
     </div>
   </section>
 
 </main>
+
+<!-- ADATKEZELÉSI TÁJÉKOZTATÓ -->
+<dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title">
+  <div class="privacy-in">
+    <div class="privacy-head">
+      <h3 id="privacy-title">Rövid <em>adatkezelési tájékoztató</em></h3>
+      <button type="button" class="privacy-close" data-close-privacy aria-label="Tájékoztató bezárása">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="privacy-intro">Ebben a tájékoztatóban röviden és közérthetően leírom, hogyan kezelem a jelentkezési űrlapon megadott személyes adataidat.</p>
+
+    <ol class="privacy-points">
+      <li>
+        <h4>Adatkezelő</h4>
+        <p>Az adatkezelő én vagyok: Abai Norbert (magánszemély). Adatkezelési kérdésekben itt érsz el: <a href="mailto:abainorbert.photo@gmail.com" target="_blank" rel="noopener noreferrer">abainorbert.photo@gmail.com</a>.</p>
+      </li>
+      <li>
+        <h4>Kezelt adatok</h4>
+        <p>A jelentkezési űrlapon megadott neved, e-mail címed, Instagram-neved és telefonszámod — ezek közül csak azokat kezelem, amelyeket ténylegesen megadsz —, valamint az üzeneted tartalmát.</p>
+      </li>
+      <li>
+        <h4>Az adatkezelés célja és jogalapja</h4>
+        <p>Az adataidat a megkeresésed megválaszolásához és a fotózás egyeztetéséhez szükséges kapcsolatfelvételhez kezelem. Az adatkezelés jogalapja a hozzájárulásod (GDPR 6. cikk (1) bekezdés a) pont), amelyet az űrlap elküldésekor a jelölőnégyzet bepipálásával adsz meg. Ha nem az űrlapon, hanem közvetlenül e-mailben vagy Instagramon írsz nekem, az adataidat ugyanígy, kizárólag a megkeresésed megválaszolásához és a fotózás egyeztetéséhez kezelem.</p>
+      </li>
+      <li>
+        <h4>Adatfeldolgozók, adattovábbítás</h4>
+        <p>Az űrlap üzeneteit a Web3Forms szolgáltatás továbbítja e-mailben a postaládámba, az oldal tárhelyét a GitHub Pages biztosítja. E szolgáltatók technikai működése során az adataid az Európai Unión kívüli szervereken is áthaladhatnak. Az adataidat harmadik félnek marketingcélra nem adom át.</p>
+      </li>
+      <li>
+        <h4>Megőrzési idő</h4>
+        <p>Az adataidat a megkeresés lezárásáig, de legfeljebb a megkereséstől számított 1 évig őrzöm meg, utána törlöm. A hozzájárulásodat bármikor visszavonhatod; ebben az esetben az adataidat törlöm.</p>
+      </li>
+      <li>
+        <h4>Jogok és panasz</h4>
+        <p>Tájékoztatást kérhetsz tőlem adataid kezeléséről, kérheted tőlem azok helyesbítését, törlését, kezelésének korlátozását vagy adathordozhatóságát, és visszavonhatod a hozzájárulásodat, ha írsz nekem a <a href="mailto:abainorbert.photo@gmail.com" target="_blank" rel="noopener noreferrer">abainorbert.photo@gmail.com</a> címen. Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz fordulhatsz (1055 Budapest, Falk Miksa utca 9–11., <a href="mailto:ugyfelszolgalat@naih.hu" target="_blank" rel="noopener noreferrer">ugyfelszolgalat@naih.hu</a>), vagy bíróság előtt érvényesítheted jogaidat.</p>
+      </li>
+      <li>
+        <h4>Sütik és külső betöltés</h4>
+        <p>Az oldalon nem használok nyomkövető vagy marketing sütiket, és analitikát sem. A betűtípusokat a Google Fonts szolgáltatásból töltöm be; ennek technikai működése során az IP-címed a Google szervereihez kerülhet.</p>
+      </li>
+    </ol>
+
+    <div class="privacy-actions">
+      <button type="button" class="btn btn-primary" data-close-privacy>Bezárás</button>
+    </div>
+  </div>
+</dialog>
 
 
 <script>
@@ -873,6 +1034,58 @@
   "use strict";
 
   document.documentElement.classList.add("js");
+
+  /* Privacy notice dialog. The open buttons live outside the consent
+     checkbox label, so opening the notice never toggles the checkbox. */
+  var privacyDialog = document.getElementById("privacy-dialog");
+  if(privacyDialog){
+    document.querySelectorAll("[data-open-privacy]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(typeof privacyDialog.showModal === "function"){
+          if(!privacyDialog.open){ privacyDialog.showModal(); }
+        } else {
+          privacyDialog.setAttribute("open", "");
+        }
+      });
+    });
+    privacyDialog.querySelectorAll("[data-close-privacy]").forEach(function(btn){
+      btn.addEventListener("click", function(){ privacyDialog.close(); });
+    });
+    /* Click on the backdrop (the dialog element itself) closes it. */
+    privacyDialog.addEventListener("click", function(event){
+      if(event.target === privacyDialog){ privacyDialog.close(); }
+    });
+  }
+
+  /* Mobile menu (hamburger under 920px). Picking a link closes the
+     panel; the anchor jump itself is left to the browser. */
+  var menuBtn = document.getElementById("menu-btn");
+  var mobileMenu = document.getElementById("mobile-menu");
+  if(menuBtn && mobileMenu){
+    function setMenu(open){
+      mobileMenu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "Menü bezárása" : "Menü megnyitása");
+    }
+    menuBtn.addEventListener("click", function(){
+      setMenu(mobileMenu.hidden);
+    });
+    mobileMenu.querySelectorAll("a").forEach(function(link){
+      link.addEventListener("click", function(){ setMenu(false); });
+    });
+    document.addEventListener("keydown", function(event){
+      if(event.key === "Escape" && !mobileMenu.hidden){
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+    document.addEventListener("click", function(event){
+      if(!mobileMenu.hidden && !event.target.closest(".nav")){ setMenu(false); }
+    });
+    window.addEventListener("resize", function(){
+      if(window.innerWidth > 920 && !mobileMenu.hidden){ setMenu(false); }
+    });
+  }
 
   /* Portfolio filter */
   var filterBtns = document.querySelectorAll(".filter-btn");
